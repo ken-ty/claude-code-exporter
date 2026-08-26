@@ -45,6 +45,27 @@ make test
 make lint
 ```
 
+## Running the linter locally
+
+`ruff` is not a dependency of the tool, so it is not installed with it. **Install it
+outside the project** — a stray `pip install` into the system Python fails on modern
+macOS (PEP 668) and is not something a single-file tool should require.
+
+```bash
+uvx ruff check .
+```
+
+```bash
+pipx install ruff && ruff check .
+```
+
+```bash
+python3 -m venv /tmp/ruff && /tmp/ruff/bin/pip install ruff && /tmp/ruff/bin/ruff check .
+```
+
+**Run it before pushing.** CI runs the same command, and lint is the one job that
+fails on things the tests cannot catch.
+
 ## Commit messages
 
 Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`). Put the reasoning

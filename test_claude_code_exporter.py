@@ -123,7 +123,7 @@ class TestAggregate(unittest.TestCase):
 
 class TestRenderMetrics(unittest.TestCase):
     def text(self):
-        ps = {p: (1024, 1.0) for p in (1001, 1002, 1003, 1004, 1005)}
+        ps = dict.fromkeys((1001, 1002, 1003, 1004, 1005), (1024, 1.0))
         return cce.render_metrics(cce.aggregate(entries(), ps, alive=alive), 0.01)
 
     def test_help_and_type_precede_every_sample(self):
