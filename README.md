@@ -102,6 +102,15 @@ scrape_configs:
       - targets: ["your-machine.local:9102"]
 ```
 
+**Scrape it, do not push it.** When a laptop leaves the network the target goes `down`,
+and that is information — it separates "quiet" from "absent".
+
+`.local` names survive DHCP changes, so there is no address to keep up to date.
+
+See [docs/architecture.html](docs/architecture.html) for how this looks with several
+machines: each Mac runs the exporter, one of them also runs Prometheus and Grafana, and
+the whole database is backed up once a day.
+
 ### Things worth alerting on
 
 ```yaml
