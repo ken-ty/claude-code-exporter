@@ -1,0 +1,257 @@
+<title>Mac を n 台まとめて観測する</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap">
+
+<style>
+:root {
+  --paper:#eaeff1; --surface:#fbfcfd; --surface-2:#f1f5f6;
+  --ink:#0f171b; --muted:#5b6b74; --line:#ccd7dc; --line-soft:#dde5e8;
+  --accent:#0d6a89; --accent-ink:#0d6a89; --accent-soft:#dcedf3;
+  --warn:#8f6410; --warn-soft:#f7ecd4;
+  --ok:#2b6a4c; --ok-soft:#dcefe4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:#0b1216; --surface:#111b20; --surface-2:#16232a;
+    --ink:#dfe9ed; --muted:#8ba0aa; --line:#23343c; --line-soft:#1b2a31;
+    --accent:#4fb4d6; --accent-ink:#7fcbe5; --accent-soft:#0e2d3a;
+    --warn:#d8a343; --warn-soft:#2e2413;
+    --ok:#6fbb90; --ok-soft:#132a20;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:#0b1216; --surface:#111b20; --surface-2:#16232a;
+  --ink:#dfe9ed; --muted:#8ba0aa; --line:#23343c; --line-soft:#1b2a31;
+  --accent:#4fb4d6; --accent-ink:#7fcbe5; --accent-soft:#0e2d3a;
+  --warn:#d8a343; --warn-soft:#2e2413;
+  --ok:#6fbb90; --ok-soft:#132a20;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  font-size:16px; line-height:1.85; -webkit-font-smoothing:antialiased;
+}
+.wrap { max-width:1000px; margin:0 auto; padding:0 24px 80px; }
+.col { max-width:660px; }
+header.masthead { border-bottom:1px solid var(--line); padding:52px 0 30px; margin-bottom:36px; }
+.eyebrow {
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:12px;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--accent-ink); margin:0 0 14px;
+}
+h1 { font-size:clamp(28px,5vw,42px); line-height:1.25; font-weight:700; letter-spacing:-.01em; margin:0 0 16px; text-wrap:balance; }
+.lede { font-size:18px; color:var(--muted); margin:0; max-width:620px; }
+section { margin:0 0 52px; }
+h2 { font-size:22px; font-weight:600; margin:0 0 6px; text-wrap:balance; padding-top:24px; border-top:1px solid var(--line-soft); }
+h2 .num { font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:13px; font-weight:500; color:var(--accent-ink); margin-right:12px; vertical-align:2px; }
+h3 { font-size:16px; font-weight:600; margin:26px 0 4px; }
+p { margin:14px 0; }
+strong { font-weight:600; }
+code { font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.88em; }
+p code, li code, td code { background:var(--surface-2); border:1px solid var(--line-soft); border-radius:3px; padding:1px 5px; }
+figure { margin:32px 0; background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:22px 22px 16px; overflow-x:auto; }
+figure svg { display:block; width:100%; max-width:100%; height:auto; min-width:700px; }
+figcaption { margin-top:16px; padding-top:12px; border-top:1px solid var(--line-soft); font-size:13.5px; line-height:1.65; color:var(--muted); }
+.svg-title { font-weight:600; }
+.svg-sub { fill:var(--muted); }
+.svg-mono { font-family:"IBM Plex Mono",ui-monospace,monospace; }
+.tablewrap { overflow-x:auto; margin:22px 0; }
+table { border-collapse:collapse; width:100%; min-width:520px; font-size:14.5px; line-height:1.6; }
+th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--line-soft); vertical-align:top; }
+thead th { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; border-bottom:1px solid var(--line); }
+tbody tr:last-child td { border-bottom:none; }
+.note { border-left:3px solid var(--accent); background:var(--surface); padding:14px 18px; margin:22px 0; border-radius:0 4px 4px 0; font-size:14.5px; line-height:1.75; }
+.note.ok { border-left-color:var(--ok); }
+.note p { margin:8px 0; }
+.note p:first-child { margin-top:0; }
+.note p:last-child { margin-bottom:0; }
+.note .label { font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:6px; }
+pre.cmd {
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:13px; line-height:1.75;
+  background:var(--surface-2); border:1px solid var(--line-soft); border-radius:5px;
+  padding:12px 14px; overflow-x:auto; margin:16px 0;
+}
+footer { border-top:1px solid var(--line); padding-top:22px; font-size:13.5px; color:var(--muted); }
+a { color:var(--accent-ink); }
+a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <p class="eyebrow">構成</p>
+  <h1>Mac を n 台まとめて観測する</h1>
+  <p class="lede">各 Mac が自分のことだけを出し、1 台の親機が取りに行く。<br>
+  グラフは同じネットワークのブラウザからいつでも。バックアップは 1 日 1 回。</p>
+</header>
+
+<section>
+  <figure>
+    <svg viewBox="0 0 900 530" role="img" aria-label="複数の Mac が claude-code-exporter を動かし、親機の Mac mini の Prometheus が集めて Grafana で見せ、1 日 1 回 Google Drive にバックアップする構成">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+
+      <text x="40" y="26" font-size="12" font-weight="600" class="svg-sub">子機 — 各 Mac が自分のことだけを出す</text>
+
+      <g fill="none" stroke="var(--accent)" stroke-width="1.5">
+        <rect x="40" y="38" width="240" height="94" rx="5"/>
+        <rect x="320" y="38" width="240" height="94" rx="5"/>
+      </g>
+      <rect x="600" y="38" width="240" height="94" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+      <g font-size="13" font-weight="600" fill="currentColor">
+        <text x="58" y="62">MacBook Pro</text>
+        <text x="338" y="62">Mac mini</text>
+        <text x="618" y="62">3 台目, 4 台目 …</text>
+      </g>
+      <g font-size="11" class="svg-mono" fill="var(--accent)">
+        <text x="58" y="86">claude-code-exporter</text>
+        <text x="338" y="86">claude-code-exporter</text>
+        <text x="618" y="86">claude-code-exporter</text>
+      </g>
+      <g font-size="11" class="svg-sub svg-mono">
+        <text x="58" y="104">:9102</text>
+        <text x="338" y="104">:9102</text>
+        <text x="618" y="104">:9102</text>
+      </g>
+      <g font-size="11" class="svg-sub">
+        <text x="58" y="124">持ち歩く</text>
+        <text x="338" y="124">常時稼働。親機も兼ねる</text>
+        <text x="618" y="124">同じものを入れるだけ</text>
+      </g>
+
+      <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)">
+        <path d="M 160 132 L 160 168 L 400 168 L 400 202"/>
+        <path d="M 440 132 L 440 202"/>
+        <path d="M 720 132 L 720 168 L 480 168 L 480 202"/>
+      </g>
+      <text x="496" y="160" font-size="11.5" font-weight="600" fill="currentColor">親機が取りに行く（pull）</text>
+
+      <rect x="250" y="206" width="400" height="138" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+      <text x="268" y="228" font-size="12" font-weight="600" fill="var(--accent)">親機 — Mac mini</text>
+
+      <g fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="272" y="240" width="160" height="52" rx="4"/>
+        <rect x="466" y="240" width="160" height="52" rx="4"/>
+      </g>
+      <g font-size="12.5" font-weight="600" fill="currentColor" text-anchor="middle">
+        <text x="352" y="262">Prometheus</text>
+        <text x="546" y="262">Grafana</text>
+      </g>
+      <g font-size="11" class="svg-sub" text-anchor="middle">
+        <text x="352" y="280">全端末のデータはここ</text>
+        <text x="546" y="280">見せるだけ</text>
+      </g>
+      <line x1="436" y1="266" x2="462" y2="266" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+
+      <path d="M 320 292 L 320 396" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="186" y="348" font-size="11" class="svg-sub">1 日 1 回</text>
+      <text x="186" y="366" font-size="11" class="svg-sub">バックアップ</text>
+
+      <rect x="196" y="400" width="248" height="56" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="320" y="424" font-size="12.5" font-weight="600" fill="currentColor" text-anchor="middle">Google Drive</text>
+      <text x="320" y="442" font-size="11" class="svg-sub" text-anchor="middle">丸ごとバックアップ</text>
+
+      <rect x="600" y="400" width="240" height="56" rx="4" fill="none" stroke="var(--warn)" stroke-width="2"/>
+      <text x="720" y="424" font-size="12.5" font-weight="600" fill="var(--warn)" text-anchor="middle">手元の Mac</text>
+      <text x="720" y="442" font-size="11" class="svg-sub" text-anchor="middle">ブラウザでいつでも見られる</text>
+      <path d="M 668 400 L 668 266 L 632 266" fill="none" stroke="var(--warn)" stroke-width="1.5" marker-end="url(#ar)" color="var(--warn)"/>
+      <text x="678" y="340" font-size="11" fill="var(--warn)" font-weight="600">見る</text>
+      <text x="600" y="478" font-size="11" class="svg-sub">上の MacBook Pro と同じ 1 台。役割が 2 つ</text>
+    </svg>
+    <figcaption><span class="svg-title">全体像。</span>
+    <strong>子機は「自分のことだけ」を出し、親機が取りに行く。</strong>
+    端末を足すときは、同じものを入れて親機に 1 行足すだけ。<br>
+    <strong>端末が家に居ないときは down になり、それ自体が「居なかった」という記録になる。</strong>
+    Grafana はデータを持たず、実体は Prometheus にある。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="col">
+    <h2><span class="num">01</span>端末を足すとき</h2>
+    <p>子機側は 1 つ動かすだけ。</p>
+<pre class="cmd">python3 claude_code_exporter.py --port 9102</pre>
+    <p>親機側は 1 行書き足すだけです。</p>
+<pre class="cmd">scrape_configs:
+  - job_name: claude_code
+    static_configs:
+      - targets:
+          - "mac-1.local:9102"
+          - "mac-2.local:9102"   # ← 足す</pre>
+    <p><strong><code>.local</code> の名前で引くので、IP が変わっても追随します。</strong>
+    アドレスを管理する必要がありません。</p>
+
+    <div class="note">
+      <span class="label">なぜ pull なのか</span>
+      <p><strong>端末が家に居ないとき、欠測が「居なかった」という情報になるからです。</strong>
+      push にすると、その区別が消えます。</p>
+      <p><strong>「静かだった」と「そこに居なかった」は別のこと</strong>で、
+      後から振り返るときに効いてくるのは、たいてい後者です。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <h2><span class="num">02</span>公式のテレメトリとの関係</h2>
+    <p><strong>Claude Code は公式に OpenTelemetry でメトリクスを出せます。</strong>
+    トークン、コスト、変更行数、コミット数、アクティブ時間。</p>
+    <p>ただし<strong>ドキュメントに「プロセスメモリ (RSS)・CPU 使用率・その他のシステムリソースは含まれない」と
+    明記されています。</strong>アプリケーションレベルのメトリクスに特化した設計です。</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>知りたいこと</th><th>公式 OTEL</th><th>これ</th></tr></thead>
+        <tbody>
+          <tr><td>今日いくら使ったか</td><td>✅</td><td>—</td></tr>
+          <tr><td>何行書いたか</td><td>✅</td><td>—</td></tr>
+          <tr><td><strong>いま何本動いているか</strong></td><td>—</td><td>✅</td></tr>
+          <tr><td><strong>合計で何 GB 食っているか</strong></td><td>—</td><td>✅</td></tr>
+          <tr><td><strong>どの起動経路が重いか</strong></td><td>—</td><td>✅</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>置き換えではなく補完です。</strong>並べて使うのが正解で、競合しません。</p>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <h2><span class="num">03</span>意外だったところ</h2>
+
+    <h3>プロセス名では数えられない</h3>
+    <p>手元で数えるとこうなります。</p>
+<pre class="cmd">$ ps -Ao pid,comm | grep -i claude | wc -l
+36
+$ ls ~/.claude/sessions/*.json | wc -l
+17</pre>
+    <p><strong>2 倍以上ずれます。</strong>ターミナルで開いた Claude Code も、デスクトップアプリも、
+    VS Code 拡張も<strong>中身は同じ CLI バイナリ</strong>で、ヘルパープロセスまで同じ名前で並ぶためです。</p>
+    <p>種類が分かるのは <code>~/.claude/sessions/&lt;pid&gt;.json</code> のレジストリで、
+    <code>entrypoint</code> と <code>tmux</code> を見ます。
+    <strong>終了済みのファイルも残るので、pid の生存確認は必須です。</strong></p>
+
+    <div class="note ok">
+      <span class="label">きっかけ</span>
+      <p><a href="https://x.com/akidon0000">akidon0000</a> さんの
+      <a href="https://github.com/Tokfuel/Tokfuel">Tokfuel</a> を fork して使わせてもらっていて、
+      <strong>「この数字を時系列で残したい」</strong>と思ったのが発端でした。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="col">
+    <p>Apache-2.0、標準ライブラリのみ、1 ファイル。<br>
+    <a href="https://github.com/ken-ty/claude-code-exporter">ken-ty/claude-code-exporter</a></p>
+  </div>
+</footer>
+
+</div>
