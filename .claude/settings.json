@@ -1,0 +1,29 @@
+{
+  "$comment": "承認レベル: steward — 判定の根拠と例外は AGENTS.md の「承認レベル」節が正本。ここはその機械可読な写し。project-agents-md スキルで生成 (2026-08-27)。",
+  "permissions": {
+    "allow": [
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git switch:*)",
+      "Bash(git checkout -b:*)",
+      "Bash(git branch:*)",
+      "Bash(git rebase origin/main)",
+      "Bash(git merge --ff-only:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh issue:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(gh repo edit:*)",
+      "Bash(gh repo delete:*)"
+    ]
+  }
+}
