@@ -1,0 +1,13 @@
+[
+  {"pid": 1001, "entrypoint": "cli", "status": "idle", "version": "2.1.245",
+   "tmux": "cc/project-a:0.0", "kind": "interactive"},
+  {"pid": 1002, "entrypoint": "cli", "status": "waiting", "version": "2.1.245",
+   "tmux": "cc/project-b:0.0", "kind": "interactive"},
+  {"pid": 1003, "entrypoint": "claude-desktop", "version": "2.1.241",
+   "kind": "interactive"},
+  {"pid": 1004, "entrypoint": "claude-vscode", "status": "running",
+   "version": "2.1.246"},
+  {"pid": 1005, "entrypoint": "some-future-thing", "status": "idle",
+   "version": "2.2.000"},
+  {"pid": 9999, "entrypoint": "cli", "status": "idle", "version": "2.1.245"}
+]

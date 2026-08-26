@@ -1,0 +1,10 @@
+line-length = 100
+target-version = "py39"
+
+[lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM"]
+ignore = [
+  # Collectors deliberately swallow every failure: one broken command must not
+  # stop the sampling loop. The reason is unavailable, not the process.
+  "BLE001",
+]

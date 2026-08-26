@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Aggregation is pure, so it runs anywhere. Only reading the registry and
+    # running ps are platform bound, and those are covered by the smoke jobs.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m unittest discover -v
+
+  smoke:
+    # No Claude Code on a runner, so the registry is missing. Reporting zero
+    # sessions rather than failing is the correct behaviour and is asserted here.
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empty registry still produces valid metrics
+        run: |
+          python3 claude_code_exporter.py --once --registry /nonexistent | tee out.txt
+          grep -q '^claude_code_up 1' out.txt
+          grep -q 'claude_code_sessions{entrypoint="cli"} 0' out.txt
+      - name: Serves over HTTP
+        run: |
+          python3 claude_code_exporter.py --port 9102 &
+          sleep 3
+          curl -sf localhost:9102/metrics | grep -q '^claude_code_up'
+          curl -sf localhost:9102/-/healthy
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check .
